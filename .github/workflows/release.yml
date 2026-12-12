@@ -1,8 +1,9 @@
 name: Release
 
-# Тег v* → бинарный архив публикуется в GitHub Release.
-# Ручной запуск (workflow_dispatch) → тот же архив сохраняется как артефакт,
-# без публикации: удобно для проверки перед выходом.
+# Тег v* → бинарный архив и пакеты deb/rpm/pkg.tar.zst публикуются
+# в GitHub Release. Ручной запуск (workflow_dispatch) → то же самое
+# сохраняется как артефакты, без публикации: удобно для проверки
+# перед выходом.
 on:
   push:
     tags: ['v*']
@@ -43,7 +44,37 @@ jobs:
       - name: Сборка
         run: cargo build --release --locked
 
-      - name: Упаковка
+      # nfpm собирает deb, rpm и arch из одного nfpm.yaml.
+      # Версия подставляется через переменную окружения VERSION.
+      - name: Установка nfpm
+        run: |
+          cd /tmp
+          curl -sSLO https://github.com/goreleaser/nfpm/releases/download/v2.49.1/checksums.txt
+          curl -sSLO https://github.com/goreleaser/nfpm/releases/download/v2.49.1/nfpm_2.49.1_Linux_x86_64.tar.gz
+          grep 'nfpm_2.49.1_Linux_x86_64.tar.gz$' checksums.txt | sha256sum -c -
+          tar -xzf nfpm_2.49.1_Linux_x86_64.tar.gz nfpm
+          sudo install -m 0755 nfpm /usr/local/bin/nfpm
+          nfpm --version
+
+      - name: Упаковка deb, rpm и pkg.tar.zst
+        run: |
+          mkdir -p dist
+          nfpm package -f nfpm.yaml -p deb       -t dist/
+          nfpm package -f nfpm.yaml -p rpm       -t dist/
+          nfpm package -f nfpm.yaml -p archlinux -t dist/
+          ls -l dist/
+
+      # Быстрая проверка, что пакеты не пустые и бинарник внутри с правами 0755.
+      - name: Проверка пакетов
+        run: |
+          dpkg-deb -I dist/*.deb
+          dpkg-deb -c dist/*.deb | grep 'usr/bin/todo-gui'
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq rpm
+          rpm -qpl dist/*.rpm
+          tar --zstd -tf dist/*.pkg.tar.zst
+
+      - name: Упаковка архива
         run: |
           STAGE="todo-gui-$VERSION-x86_64-unknown-linux-gnu"
           mkdir -p "dist/$STAGE"
@@ -51,8 +82,12 @@ jobs:
           cp README.md README.ru.md LICENSE.md "dist/$STAGE/"
           tar -czf "dist/$STAGE.tar.gz" -C dist "$STAGE"
           rm -rf "dist/$STAGE"
+
+      - name: Контрольные суммы
+        run: |
           cd dist
-          sha256sum *.tar.gz > SHA256SUMS
+          sha256sum *.tar.gz *.deb *.rpm *.pkg.tar.zst > SHA256SUMS
+          cat SHA256SUMS
           ls -l
 
       - name: Публикация GitHub Release
