@@ -23,6 +23,15 @@ contents:
     dst: /usr/share/doc/todo-gui/README.md
   - src: ./README.ru.md
     dst: /usr/share/doc/todo-gui/README.ru.md
+  # Запуск из меню приложений (freedesktop):
+  - src: ./assets/todo-gui.desktop
+    dst: /usr/share/applications/todo-gui.desktop
+    file_info:
+      mode: 0644
+  - src: ./assets/todo-gui.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/todo-gui.svg
+    file_info:
+      mode: 0644
   # Лицензия — по конвенциям каждого пакетного менеджера (фильтр packager):
   - src: ./LICENSE.md
     dst: /usr/share/doc/todo-gui/copyright

@@ -31,6 +31,26 @@ Non-task lines (notes, comments, foreign format) are preserved as-is.
 | Local   | `.todo` in the current directory |
 | Global  | `$XDG_DATA_HOME/todo/.todo`, falling back to `$HOME/.local/share/todo/.todo` |
 
+## Installation
+
+Binaries for Linux (x86_64) are on the
+[Releases page](https://github.com/trefas/todo-gui/releases):
+`.deb` (Debian/Ubuntu), `.rpm` (Fedora/openSUSE), `.pkg.tar.zst`
+(Arch) or a plain `.tar.gz`. Any of the packages installs the binary
+to `/usr/bin` and registers the app in the application menu.
+
+To run from source instead:
+
+```sh
+cargo build --release
+install -Dm755 target/release/todo-gui ~/.local/bin/todo-gui
+install -Dm644 assets/todo-gui.desktop ~/.local/share/applications/todo-gui.desktop
+install -Dm644 assets/todo-gui.svg ~/.local/share/icons/hicolor/scalable/apps/todo-gui.svg
+```
+
+(`~/.local/bin` must be on your `PATH`; otherwise point `Exec=` in
+the desktop file at the binary's full path.)
+
 ## Usage
 
 - The left panel shows every folder under your home directory that

@@ -33,6 +33,26 @@
 | Локальный  | `.todo` в текущем каталоге            |
 | Глобальный | `$XDG_DATA_HOME/todo/.todo`, запасной вариант `$HOME/.local/share/todo/.todo` |
 
+## Установка
+
+Готовые сборки для Linux (x86_64) — на
+[странице релизов](https://github.com/trefas/todo-gui/releases):
+`.deb` (Debian/Ubuntu), `.rpm` (Fedora/openSUSE), `.pkg.tar.zst`
+(Arch) или обычный `.tar.gz`. Любой из пакетов ставит бинарник
+в `/usr/bin` и регистрирует приложение в меню приложений.
+
+Либо запуск из исходников:
+
+```sh
+cargo build --release
+install -Dm755 target/release/todo-gui ~/.local/bin/todo-gui
+install -Dm644 assets/todo-gui.desktop ~/.local/share/applications/todo-gui.desktop
+install -Dm644 assets/todo-gui.svg ~/.local/share/icons/hicolor/scalable/apps/todo-gui.svg
+```
+
+(`~/.local/bin` должен быть в `PATH`; иначе пропишите в `Exec=`
+desktop-файла полный путь к бинарнику.)
+
 ## Пользование
 
 - Слева — папки домашнего каталога, в которых есть файл `.todo`;

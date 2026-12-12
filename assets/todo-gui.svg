@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Плоская иконка в стиле пиктограмм приложения: скруглённый квадрат
+       в цвете Catppuccin Latte blue и белая галочка. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#1e66f5"/>
+  <path d="M17 34 27 44 47 21"
+        fill="none" stroke="#ffffff" stroke-width="8"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

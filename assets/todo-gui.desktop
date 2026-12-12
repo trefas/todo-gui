@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=todo-gui
+GenericName=Task List
+GenericName[ru]=Список задач
+Comment=Desktop GUI for todo lists in the git-MD format
+Comment[ru]=Графический список задач в формате git-MD
+Exec=todo-gui
+Icon=todo-gui
+Terminal=false
+Categories=Office;ProjectManagement;
+Keywords=todo;task;tasks;checklist;list;
+Keywords[ru]=задачи;список;дела;чеклист;
+StartupWMClass=todo-gui
