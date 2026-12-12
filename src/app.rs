@@ -6,6 +6,7 @@
 //! для спокойствия, Ctrl+S — то же самое с клавиатуры.
 
 use std::path::{Path, PathBuf};
+use std::sync::mpsc::{self, Receiver};
 use std::time::{Duration, Instant};
 
 use eframe::egui::{
@@ -86,6 +87,8 @@ pub struct TodoApp {
     error: Option<String>,
     /// Короткое подтверждение («Сохранено», «Создан …»).
     flash: Option<(String, Instant)>,
+    /// Тема из системных настроек, доставленная фоновым потоком.
+    theme_rx: Receiver<egui::Theme>,
 }
 
 impl TodoApp {
@@ -98,7 +101,20 @@ impl TodoApp {
                 s.spacing.scroll.content_margin = egui::Margin::same(0);
             });
         }
-        let dark = ctx.theme() == egui::Theme::Dark;
+        let dark = match crate::theme::read_system_theme() {
+            Some(theme) => {
+                ctx.set_theme(theme);
+                theme == egui::Theme::Dark
+            }
+            // Портал недоступен — оставляем выбор egui.
+            None => ctx.theme() == egui::Theme::Dark,
+        };
+        // Фоновый поток слушает смену системной темы и присылает её сюда.
+        let (theme_tx, theme_rx) = mpsc::channel();
+        let watcher_ctx = ctx.clone();
+        let _ = std::thread::Builder::new()
+            .name("system-theme".into())
+            .spawn(move || crate::theme::watch_system_theme(theme_tx, watcher_ctx));
         let home = store::home();
         let global = store::global_list_path();
         let tree = store::scan_home(&home);
@@ -114,6 +130,7 @@ impl TodoApp {
             edit: None,
             error: None,
             flash: None,
+            theme_rx,
         }
     }
 
@@ -763,6 +780,12 @@ impl TodoApp {
 
 impl eframe::App for TodoApp {
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
+        // Смена системной темы: применяем и просим перерисовку — палитра
+        // и виджеты обновятся на следующем кадре.
+        while let Ok(theme) = self.theme_rx.try_recv() {
+            ui.ctx().set_theme(theme);
+            ui.ctx().request_repaint();
+        }
         self.pal = Palette::from_dark(ui.visuals().dark_mode);
 
         // Треть окна слева — под папки; дальше пользователь может тянуть.

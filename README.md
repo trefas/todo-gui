@@ -48,8 +48,9 @@ Non-task lines (notes, comments, foreign format) are preserved as-is.
   in the header (or `Ctrl+S`) saves explicitly. Lists are also saved
   when you switch between them and on exit — even an abrupt one —
   so nothing is lost.
-- Two colour schemes follow the system light/dark theme; all
-  pictograms are flat and monochrome.
+- Two colour schemes based on [Catppuccin](https://catppuccin.com) —
+  Latte (light) and Frappé (dark) — follow the system theme and switch
+  live; all pictograms are flat and monochrome.
 
 ## Related projects
 

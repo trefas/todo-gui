@@ -11,6 +11,7 @@ readme = "README.md"
 eframe = "0.38"
 rfd = "0.18"
 chrono = "0.4"
+zbus = "5" # системная тема через xdg-desktop-portal
 
 [profile.release]
 opt-level = 2
