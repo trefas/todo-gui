@@ -31,6 +31,26 @@ Non-task lines (notes, comments, foreign format) are preserved as-is.
 | Local   | `.todo` in the current directory |
 | Global  | `$XDG_DATA_HOME/todo/.todo`, falling back to `$HOME/.local/share/todo/.todo` |
 
+## Usage
+
+- The left panel shows every folder under your home directory that
+  contains a `.todo` file; the global list is pinned above the tree.
+- The plus button above the tree opens the system folder picker and
+  creates a new empty `.todo` in the chosen folder.
+- A row has a checkbox (status), a priority pictogram that cycles
+  `0 → 1 → 2 → 3 → 0` on click, the text, and the project/context tags.
+- Clicking a column header sorts the list; clicking the same header
+  again reverses the order.
+- The pencil icon on a row edits its text, project and context
+  (Enter applies, Esc cancels); the trash icon deletes the row.
+- The plus button below the list adds a task and opens its editor.
+- Every change is written to disk immediately; the floppy-disk button
+  in the header (or `Ctrl+S`) saves explicitly. Lists are also saved
+  when you switch between them and on exit — even an abrupt one —
+  so nothing is lost.
+- Two colour schemes follow the system light/dark theme; all
+  pictograms are flat and monochrome.
+
 ## Related projects
 
 - [todo-zig](https://github.com/trefas/todo-zig) — the original CLI utility
