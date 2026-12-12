@@ -44,7 +44,10 @@ pub fn load(path: &Path) -> io::Result<Vec<Line>> {
 /// подставит права по умолчанию (0600 стало бы 0644).
 pub fn save(path: &Path, lines: &[Line]) -> io::Result<()> {
     let content = model::render_file(lines);
-    let dir = path.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
+    let dir = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
     // Папки может не быть у нового глобального списка — создаём на лету.
     fs::create_dir_all(dir)?;
     // Имя содержит pid: параллельные запуски не перетрут чужой временный файл.
@@ -190,7 +193,8 @@ mod tests {
             fs::set_permissions(&path, perms).unwrap();
         }
 
-        let lines = model::parse_file("- [ ] Хлеб\nзаметка не из формата\n- [x] !! 2026-12-10 Молоко\n");
+        let lines =
+            model::parse_file("- [ ] Хлеб\nзаметка не из формата\n- [x] !! 2026-12-10 Молоко\n");
         save(&path, &lines).unwrap();
         assert_eq!(load(&path).unwrap(), lines);
 

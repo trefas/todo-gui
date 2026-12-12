@@ -394,10 +394,7 @@ mod tests {
         assert_eq!(lines.len(), 4);
         assert!(matches!(&lines[1], Line::Other(s) if s.is_empty()));
         assert!(matches!(&lines[2], Line::Other(s) if s == "заметка"));
-        assert_eq!(
-            render_file(&lines),
-            "- [ ] Хлеб\n\nзаметка\n- [x] Молоко\n"
-        );
+        assert_eq!(render_file(&lines), "- [ ] Хлеб\n\nзаметка\n- [x] Молоко\n");
     }
 
     #[test]
@@ -410,7 +407,10 @@ mod tests {
             tag_value("Позвонить +Семья @телефон", b'@').as_deref(),
             Some("телефон")
         );
-        assert_eq!(tag_value("написать на user@mail.ru и a+b@c.ru, +1 к счёту", b'+'), None);
+        assert_eq!(
+            tag_value("написать на user@mail.ru и a+b@c.ru, +1 к счёту", b'+'),
+            None
+        );
         assert_eq!(tag_value("дом@офис work+home", b'@'), None);
         assert_eq!(
             tag_value("+Начать день и @домашний_офис.", b'@').as_deref(),
@@ -432,37 +432,79 @@ mod tests {
         assert_eq!(set_tag("Купить хлеб", b'+', ""), "Купить хлеб");
         // Поле ввода с мусором очищается до чистого тега: берётся первое
         // слово, маркер и запятая отбрасываются.
-        assert_eq!(set_tag("Купить хлеб", b'+', " +Дом, срочно "), "Купить хлеб +Дом");
+        assert_eq!(
+            set_tag("Купить хлеб", b'+', " +Дом, срочно "),
+            "Купить хлеб +Дом"
+        );
     }
 
     #[test]
     fn сортировка_по_полям_стабильна() {
         let lines = vec![
-            Line::Task(Task { done: false, prio: 1, date: None, text: "б".into() }),
-            Line::Task(Task { done: true, prio: 3, date: None, text: "а".into() }),
-            Line::Task(Task { done: false, prio: 3, date: None, text: "в +Проект".into() }),
+            Line::Task(Task {
+                done: false,
+                prio: 1,
+                date: None,
+                text: "б".into(),
+            }),
+            Line::Task(Task {
+                done: true,
+                prio: 3,
+                date: None,
+                text: "а".into(),
+            }),
+            Line::Task(Task {
+                done: false,
+                prio: 3,
+                date: None,
+                text: "в +Проект".into(),
+            }),
             Line::Other("заметка".into()),
         ];
         // По умолчанию порядок файла, чужие строки не участвуют.
         assert_eq!(sorted_task_indices(&lines, None), vec![0, 1, 2]);
         // Приоритет по умолчанию — по убыванию.
         assert_eq!(
-            sorted_task_indices(&lines, Some(Sort { col: Column::Priority, asc: false })),
+            sorted_task_indices(
+                &lines,
+                Some(Sort {
+                    col: Column::Priority,
+                    asc: false
+                })
+            ),
             vec![1, 2, 0]
         );
         // Статус: активные выше выполненных.
         assert_eq!(
-            sorted_task_indices(&lines, Some(Sort { col: Column::Status, asc: true })),
+            sorted_task_indices(
+                &lines,
+                Some(Sort {
+                    col: Column::Status,
+                    asc: true
+                })
+            ),
             vec![0, 2, 1]
         );
         // Текст по алфавиту, равные ключи не перемешиваются.
         assert_eq!(
-            sorted_task_indices(&lines, Some(Sort { col: Column::Text, asc: true })),
+            sorted_task_indices(
+                &lines,
+                Some(Sort {
+                    col: Column::Text,
+                    asc: true
+                })
+            ),
             vec![1, 0, 2]
         );
         // Проект: строка с тегом — первой.
         assert_eq!(
-            sorted_task_indices(&lines, Some(Sort { col: Column::Project, asc: false })),
+            sorted_task_indices(
+                &lines,
+                Some(Sort {
+                    col: Column::Project,
+                    asc: false
+                })
+            ),
             vec![2, 0, 1]
         );
     }

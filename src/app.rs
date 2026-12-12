@@ -184,8 +184,7 @@ impl TodoApp {
             // создаётся пустым, как это делает CLI при первом добавлении.
             if !path.exists() {
                 if let Err(e) = store::save(&path, &[]) {
-                    self.error =
-                        Some(format!("Не удалось создать {}: {e}", path.display()));
+                    self.error = Some(format!("Не удалось создать {}: {e}", path.display()));
                 }
             }
             if path.exists() {
@@ -211,10 +210,7 @@ impl TodoApp {
             }
         } else {
             ui.add_space(8.0);
-            ui.label(
-                RichText::new("В домашнем каталоге нет файлов .todo")
-                    .color(pal.muted),
-            );
+            ui.label(RichText::new("В домашнем каталоге нет файлов .todo").color(pal.muted));
             ui.add_space(4.0);
             ui.label(
                 RichText::new("Создайте первый список кнопкой «+».")
@@ -300,14 +296,7 @@ impl TodoApp {
                 if let Some((msg, color)) = status {
                     ui.label(RichText::new(msg).size(12.0).color(color));
                 }
-                ui.add(
-                    Label::new(
-                        RichText::new(title)
-                            .size(13.0)
-                            .color(pal.muted),
-                    )
-                    .truncate(),
-                );
+                ui.add(Label::new(RichText::new(title).size(13.0).color(pal.muted)).truncate());
             },
         );
 
@@ -337,8 +326,7 @@ impl TodoApp {
 
         // Строки списка.
         let order = model::sorted_task_indices(&self.lines, self.sort);
-        let scroll_h =
-            (avail_h - TOPBAR_H - HEADER_H - BOTTOMBAR_H - 4.0 * 6.0).max(80.0);
+        let scroll_h = (avail_h - TOPBAR_H - HEADER_H - BOTTOMBAR_H - 4.0 * 6.0).max(80.0);
         egui::ScrollArea::vertical()
             .id_salt("rows")
             .auto_shrink([false, false])
@@ -376,11 +364,7 @@ impl TodoApp {
                 if r.clicked() {
                     actions.push(Action::Add);
                 }
-                ui.label(
-                    RichText::new("Добавить задачу")
-                        .size(12.5)
-                        .color(pal.muted),
-                );
+                ui.label(RichText::new("Добавить задачу").size(12.5).color(pal.muted));
             },
         );
 
@@ -428,10 +412,7 @@ impl TodoApp {
         };
 
         let mut done = t.done;
-        let r = child.add_sized(
-            [W_STATUS, ROW_H],
-            egui::Checkbox::without_text(&mut done),
-        );
+        let r = child.add_sized([W_STATUS, ROW_H], egui::Checkbox::without_text(&mut done));
         if r.changed() {
             actions.push(Action::Toggle(idx));
         }
@@ -462,22 +443,12 @@ impl TodoApp {
         let project = model::tag_value(&t.text, b'+').unwrap_or_default();
         child.add_sized(
             [W_PROJECT, ROW_H],
-            Label::new(
-                RichText::new(project)
-                    .size(12.5)
-                    .color(pal.accent),
-            )
-            .truncate(),
+            Label::new(RichText::new(project).size(12.5).color(pal.accent)).truncate(),
         );
         let context = model::tag_value(&t.text, b'@').unwrap_or_default();
         child.add_sized(
             [W_CONTEXT, ROW_H],
-            Label::new(
-                RichText::new(context)
-                    .size(12.5)
-                    .color(pal.accent),
-            )
-            .truncate(),
+            Label::new(RichText::new(context).size(12.5).color(pal.accent)).truncate(),
         );
 
         let r = icons::button(
@@ -591,14 +562,11 @@ impl TodoApp {
                     .and_then(|p| p.file_name())
                     .map(|s| s.to_string_lossy().into_owned())
                     .unwrap_or_else(|| path.display().to_string());
-                self.ctx.send_viewport_cmd(egui::ViewportCommand::Title(format!(
-                    "{name} — todo-gui"
-                )));
+                self.ctx
+                    .send_viewport_cmd(egui::ViewportCommand::Title(format!("{name} — todo-gui")));
                 self.flash = Some((format!("Открыто: {name}"), Instant::now()));
             }
-            Err(e) => {
-                self.error = Some(format!("Не удалось открыть {}: {e}", path.display()))
-            }
+            Err(e) => self.error = Some(format!("Не удалось открыть {}: {e}", path.display())),
         }
     }
 
@@ -647,9 +615,7 @@ impl TodoApp {
                 self.open_list(path.clone());
                 self.flash = Some((format!("Создан {}", path.display()), Instant::now()));
             }
-            Err(e) => {
-                self.error = Some(format!("Не удалось создать {}: {e}", path.display()))
-            }
+            Err(e) => self.error = Some(format!("Не удалось создать {}: {e}", path.display())),
         }
     }
 
@@ -790,11 +756,22 @@ impl eframe::App for TodoApp {
 
         // Треть окна слева — под папки; дальше пользователь может тянуть.
         let third = (ui.available_width() / 3.0).clamp(200.0, 560.0);
+        let pal = self.pal;
+        // Родные рамки egui (заливка panel_fill и линия-разделитель) дают
+        // видимые бордюры — поля оставляем, но красим их в цвет палитры.
         egui::Panel::left("folders")
+            .frame(
+                egui::Frame::NONE
+                    .inner_margin(egui::Margin::symmetric(8, 2))
+                    .fill(pal.panel),
+            )
+            .show_separator_line(false)
             .default_size(third)
             .min_size(200.0)
             .show(ui, |ui| self.left_panel(ui));
-        egui::CentralPanel::default().show(ui, |ui| self.right_panel(ui));
+        egui::CentralPanel::default()
+            .frame(egui::Frame::NONE.inner_margin(8).fill(pal.bg))
+            .show(ui, |ui| self.right_panel(ui));
 
         self.tick_flash(ui);
     }
@@ -807,13 +784,7 @@ impl eframe::App for TodoApp {
 }
 
 /// Ячейка заголовка: имя поля и индикатор направления сортировки.
-fn header_cell(
-    ui: &mut Ui,
-    w: f32,
-    col: Column,
-    sort: Option<Sort>,
-    pal: Palette,
-) -> bool {
+fn header_cell(ui: &mut Ui, w: f32, col: Column, sort: Option<Sort>, pal: Palette) -> bool {
     let (rect, resp) = ui.allocate_exact_size(Vec2::new(w, HEADER_H), Sense::click());
     if ui.is_rect_visible(rect) {
         let active = sort.is_some_and(|s| s.col == col);
@@ -870,9 +841,11 @@ fn node_ui(
     let header = state.show_header(ui, |ui| {
         ui.add_space(depth as f32 * 14.0);
         if node.has_todo {
-            let mut text = RichText::new(&node.name)
-                .size(13.5)
-                .color(if selected { pal.accent } else { pal.text });
+            let mut text = RichText::new(&node.name).size(13.5).color(if selected {
+                pal.accent
+            } else {
+                pal.text
+            });
             if selected {
                 text = text.strong();
             }
@@ -882,11 +855,7 @@ fn node_ui(
                 clicked = Some(file.clone());
             }
         } else {
-            ui.label(
-                RichText::new(&node.name)
-                    .size(13.5)
-                    .color(pal.muted),
-            );
+            ui.label(RichText::new(&node.name).size(13.5).color(pal.muted));
         }
     });
 

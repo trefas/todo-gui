@@ -1,0 +1,76 @@
+name: Release
+
+# Тег v* → бинарный архив публикуется в GitHub Release.
+# Ручной запуск (workflow_dispatch) → тот же архив сохраняется как артефакт,
+# без публикации: удобно для проверки перед выходом.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Сборка и упаковка
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: dtolnay/rust-toolchain@1.98.1
+
+      - uses: Swatinem/rust-cache@v2
+
+      # Версия: из тега (v0.1.0 → 0.1.0), при ручном запуск — из Cargo.toml.
+      # Расхождение тега с Cargo.toml валит сборку, чтобы в релиз не уехала
+      # разъехавшаяся версия.
+      - name: Определение версии
+        run: |
+          CARGO_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -1)
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+            if [ "$VERSION" != "$CARGO_VERSION" ]; then
+              echo "::error::Тег $VERSION не совпадает с Cargo.toml ($CARGO_VERSION)"
+              exit 1
+            fi
+          else
+            VERSION="$CARGO_VERSION"
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "Версия пакета: $VERSION"
+
+      - name: Сборка
+        run: cargo build --release --locked
+
+      - name: Упаковка
+        run: |
+          STAGE="todo-gui-$VERSION-x86_64-unknown-linux-gnu"
+          mkdir -p "dist/$STAGE"
+          cp target/release/todo-gui "dist/$STAGE/"
+          cp README.md README.ru.md LICENSE.md "dist/$STAGE/"
+          tar -czf "dist/$STAGE.tar.gz" -C dist "$STAGE"
+          rm -rf "dist/$STAGE"
+          cd dist
+          sha256sum *.tar.gz > SHA256SUMS
+          ls -l
+
+      - name: Публикация GitHub Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* \
+              --title "todo-gui $VERSION" \
+              --generate-notes
+          fi
+
+      - name: Сохранение как артефактов (без тега)
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: todo-gui-${{ env.VERSION }}
+          path: dist/*

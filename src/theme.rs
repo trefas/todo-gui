@@ -46,30 +46,30 @@ impl Palette {
         if dark {
             // Frappé: crust, mantle, base, surface0, subtext0, text, blue, red.
             Self {
-                bg: Color32::from_rgb(0x29, 0x2c, 0x3c), // mantle
-                panel: Color32::from_rgb(0x23, 0x26, 0x34), // crust
-                row: Color32::from_rgb(0x30, 0x34, 0x46),  // base
-                row_alt: Color32::from_rgb(0x29, 0x2c, 0x3c), // mantle
+                bg: Color32::from_rgb(0x29, 0x2c, 0x3c),        // mantle
+                panel: Color32::from_rgb(0x23, 0x26, 0x34),     // crust
+                row: Color32::from_rgb(0x30, 0x34, 0x46),       // base
+                row_alt: Color32::from_rgb(0x29, 0x2c, 0x3c),   // mantle
                 row_hover: Color32::from_rgb(0x41, 0x45, 0x59), // surface0
-                text: Color32::from_rgb(0xc6, 0xd0, 0xf5),  // text
-                muted: Color32::from_rgb(0xa5, 0xad, 0xce), // subtext0
-                accent: Color32::from_rgb(0x8c, 0xaa, 0xee), // blue
-                border: Color32::from_rgb(0x41, 0x45, 0x59), // surface0
-                danger: Color32::from_rgb(0xe7, 0x82, 0x84), // red
+                text: Color32::from_rgb(0xc6, 0xd0, 0xf5),      // text
+                muted: Color32::from_rgb(0xa5, 0xad, 0xce),     // subtext0
+                accent: Color32::from_rgb(0x8c, 0xaa, 0xee),    // blue
+                border: Color32::from_rgb(0x41, 0x45, 0x59),    // surface0
+                danger: Color32::from_rgb(0xe7, 0x82, 0x84),    // red
             }
         } else {
             // Latte: crust, mantle, base, surface0, subtext0, text, blue, red.
             Self {
-                bg: Color32::from_rgb(0xe6, 0xe9, 0xef), // mantle
-                panel: Color32::from_rgb(0xdc, 0xe0, 0xe8), // crust
-                row: Color32::from_rgb(0xef, 0xf1, 0xf5), // base
-                row_alt: Color32::from_rgb(0xe6, 0xe9, 0xef), // mantle
+                bg: Color32::from_rgb(0xe6, 0xe9, 0xef),        // mantle
+                panel: Color32::from_rgb(0xdc, 0xe0, 0xe8),     // crust
+                row: Color32::from_rgb(0xef, 0xf1, 0xf5),       // base
+                row_alt: Color32::from_rgb(0xe6, 0xe9, 0xef),   // mantle
                 row_hover: Color32::from_rgb(0xbc, 0xc0, 0xcc), // surface0
-                text: Color32::from_rgb(0x4c, 0x4f, 0x69),  // text
-                muted: Color32::from_rgb(0x6c, 0x6f, 0x85), // subtext0
-                accent: Color32::from_rgb(0x1e, 0x66, 0xf5), // blue
-                border: Color32::from_rgb(0xbc, 0xc0, 0xcc), // surface0
-                danger: Color32::from_rgb(0xd2, 0x0f, 0x39), // red
+                text: Color32::from_rgb(0x4c, 0x4f, 0x69),      // text
+                muted: Color32::from_rgb(0x6c, 0x6f, 0x85),     // subtext0
+                accent: Color32::from_rgb(0x1e, 0x66, 0xf5),    // blue
+                border: Color32::from_rgb(0xbc, 0xc0, 0xcc),    // surface0
+                danger: Color32::from_rgb(0xd2, 0x0f, 0x39),    // red
             }
         }
     }
@@ -83,10 +83,7 @@ const PORTAL_DEST: &str = "org.freedesktop.portal.Desktop";
 const PORTAL_PATH: &str = "/org/freedesktop/portal/desktop";
 const PORTAL_IFACE: &str = "org.freedesktop.portal.Settings";
 /// Пространства имён с ключом `color-scheme`: GNOME и стандарт freedesktop.
-const NAMESPACES: [&str; 2] = [
-    "org.gnome.desktop.interface",
-    "org.freedesktop.appearance",
-];
+const NAMESPACES: [&str; 2] = ["org.gnome.desktop.interface", "org.freedesktop.appearance"];
 
 /// Текущая системная тема; `None` — портал недоступен (тогда остаётся
 /// выбор egui по умолчанию).
@@ -98,8 +95,7 @@ pub fn read_system_theme() -> Option<Theme> {
 
 fn read_from(proxy: &Proxy) -> Option<Theme> {
     for ns in NAMESPACES {
-        let Ok((value,)) = proxy.call::<_, _, (OwnedValue,)>("Read", &(ns, "color-scheme"))
-        else {
+        let Ok((value,)) = proxy.call::<_, _, (OwnedValue,)>("Read", &(ns, "color-scheme")) else {
             continue;
         };
         if let Some(theme) = theme_of(&value) {
@@ -184,7 +180,10 @@ mod tests {
 
     #[test]
     fn разбор_значений_color_scheme() {
-        assert_eq!(theme_of(&Value::Str("prefer-dark".into())), Some(Theme::Dark));
+        assert_eq!(
+            theme_of(&Value::Str("prefer-dark".into())),
+            Some(Theme::Dark)
+        );
         assert_eq!(
             theme_of(&Value::Str("prefer-light".into())),
             Some(Theme::Light)

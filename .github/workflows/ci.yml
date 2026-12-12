@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Тесты и сборка
+    runs-on: ubuntu-latest
+    steps:
+      # Системные библиотеки не нужны: wayland/xkb-загрузка dlopen'ится
+      # в рантайме, бинарник линкуется только с libc.
+      - uses: actions/checkout@v7.0.1
+
+      # Тулчейн закреплён, как и в todo-zig: сборка релиза воспроизводима.
+      - uses: dtolnay/rust-toolchain@1.98.1
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Проверка форматирования
+        run: cargo fmt --check
+
+      - name: Линтер
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Тесты
+        run: cargo test --locked
+
+      # Релизная сборка ловит ошибки, которые проявляются только в release
+      # (например, переполнения там, где в debug отключены проверки).
+      - name: Релизная сборка
+        run: cargo build --release --locked

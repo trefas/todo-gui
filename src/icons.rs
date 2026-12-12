@@ -6,8 +6,8 @@
 
 use eframe::egui::epaint::Shape;
 use eframe::egui::{
-    pos2, vec2, Align2, Color32, FontId, Painter, Rect, Response, Sense, Stroke, StrokeKind,
-    Ui, Vec2,
+    pos2, vec2, Align2, Color32, FontId, Painter, Rect, Response, Sense, Stroke, StrokeKind, Ui,
+    Vec2,
 };
 
 use crate::theme::Palette;
@@ -96,12 +96,18 @@ pub fn trash(p: &Painter, r: Rect, c: Color32) {
     let (l, t, w, h) = (r.left(), r.top(), r.width(), r.height());
     // Ручка
     p.line_segment(
-        [pos2(l + w * 0.38, t + h * 0.10), pos2(l + w * 0.62, t + h * 0.10)],
+        [
+            pos2(l + w * 0.38, t + h * 0.10),
+            pos2(l + w * 0.62, t + h * 0.10),
+        ],
         s,
     );
     // Крышка
     p.line_segment(
-        [pos2(l + w * 0.20, t + h * 0.26), pos2(l + w * 0.80, t + h * 0.26)],
+        [
+            pos2(l + w * 0.20, t + h * 0.26),
+            pos2(l + w * 0.80, t + h * 0.26),
+        ],
         s,
     );
     // Корпус
